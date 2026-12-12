@@ -8,7 +8,7 @@
 mod server;
 
 use jellyh::assets::resolve_asset;
-use std::cell::{Cell, RefCell};
+use std::cell::Cell;
 use std::env;
 use std::fs::{self, File, OpenOptions};
 use std::io::Write;
@@ -21,7 +21,7 @@ use std::time::Duration;
 use tao::{
     event::{ElementState, Event, KeyEvent, WindowEvent},
     event_loop::{ControlFlow, EventLoop},
-    keyboard::{KeyCode, ModifiersState, PhysicalKey},
+    keyboard::{KeyCode, ModifiersState},
     window::{Fullscreen, Icon, WindowBuilder},
 };
 use url::Url;
@@ -52,20 +52,28 @@ fn acquire_single_instance() -> bool {
         // Ne pas empêcher l'app de démarrer si l'API échoue.
         return true;
     }
-    unsafe { GetLastError() } != ERROR_ALREADY_EXISTS
+    let last = unsafe { GetLastError() };
+    last != ERROR_ALREADY_EXISTS
 }
 
-/// Icône de la fenêtre, décodée depuis le PNG embarqué (RGBA 8 bits forcé).
+/// Icône de la fenêtre, décodée depuis le PNG embarqué (RGBA 8 bits attendu,
+/// ce qu'est icon.png dans le bundle : 512×512).
 fn window_icon() -> Option<Icon> {
     let bytes = resolve_asset("icon.png")?;
     let mut reader = png::Decoder::new(std::io::Cursor::new(bytes)).read_info().ok()?;
-    reader.set_expand(png::ExpandInfo::Rgba {
-        output_bit_depth: png::BitDepth::Eight,
-        alpha_filler: 255,
-    });
+    let expected = {
+        let info = reader.info();
+        matches!(
+            (info.color_type, info.bit_depth),
+            (png::ColorType::Rgba, png::BitDepth::Eight)
+        )
+    };
+    if !expected {
+        return None;
+    }
     let mut buf = vec![0u8; reader.output_buffer_size()];
     let info = reader.next_frame(&mut buf).ok()?;
-    Icon::new(buf, info.width, info.height).ok()
+    Icon::from_rgba(buf, info.width, info.height).ok()
 }
 
 /// En mode smoke, chaque ligne du pilote est écrite dans JELLYH_SMOKE_LOG
@@ -107,7 +115,7 @@ fn main() {
     let _ = fs::create_dir_all(&data_dir);
     env::set_var("WEBVIEW2_USER_DATA_FOLDER", &data_dir);
 
-    let log: SmokeLog = Arc::new(Mutex::new(smoke.as_ref().map(|_| {
+    let log: SmokeLog = Arc::new(Mutex::new(smoke.as_ref().and_then(|_| {
         env::var("JELLYH_SMOKE_LOG")
             .ok()
             .and_then(|p| OpenOptions::new().create(true).write(true).truncate(true).open(p).ok())
@@ -205,18 +213,18 @@ fn main() {
                         event:
                             KeyEvent {
                                 state: ElementState::Pressed,
-                                physical_key: PhysicalKey::Code(code),
+                                physical_key: code,
                                 ..
                             },
                         ..
                     },
                 ..
             } => {
-                let ctrl = modifiers.get().control() || modifiers.get().super_key();
+                let ctrl = modifiers.get().control_key() || modifiers.get().super_key();
                 match code {
                     _ if ctrl => match code {
                         KeyCode::KeyQ | KeyCode::KeyW => *control_flow = ControlFlow::Exit,
-                        KeyCode::KeyR | KeyCode::F5 => {
+                        KeyCode::KeyR => {
                             let _ = webview.reload();
                         }
                         KeyCode::Equal | KeyCode::NumpadAdd => {
@@ -224,7 +232,7 @@ fn main() {
                             zoom.set(next);
                             let _ = webview.zoom(next);
                         }
-                        KeyCode::Minus | KeyCode::Subtract => {
+                        KeyCode::Minus | KeyCode::NumpadSubtract => {
                             let next = (zoom.get() - 0.1).max(0.5);
                             zoom.set(next);
                             let _ = webview.zoom(next);

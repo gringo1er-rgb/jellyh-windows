@@ -1,0 +1,2 @@
+9b1b501c8a223e06776058dd6b4d306338db8bf5a3ffea12aa86bdfb31ed0263  JellyH-Windows-0.1.0-x64.zip
+8c6e9caf2ac0049da5c57bc445908b2dce6d50bf75aa0c7c851012829a300db6  JellyH-Windows-0.1.0-x64.exe
