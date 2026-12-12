@@ -3,3 +3,6 @@ out/
 assets/
 /JellyH-Windows-*.exe
 /JellyH-Windows-*-setup.exe
+
+# Les installeurs doivent être publiés à la racine, comme les autres clients
+!/JellyH-Windows-*-setup.exe
