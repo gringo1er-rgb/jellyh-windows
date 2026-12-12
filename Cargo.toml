@@ -1,0 +1,21 @@
+[package]
+name = "jellyh"
+version = "0.1.0"
+edition = "2021"
+description = "JellyH — client Jellyfin natif pour Windows (Rust + WebView2)"
+license = "GPL-2.0"
+
+[dependencies]
+url = "2"
+wry = "0.58"
+tao = "0.38"
+include_dir = "0.7"
+percent-encoding = "2.3"
+png = "0.17"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.60", features = ["Win32_Foundation", "Win32_System_Threading"] }
+
+[profile.release]
+lto = true
+codegen-units = 1
