@@ -7,6 +7,12 @@ JellyH identique aux clients TV/macOS/Ubuntu embarqué dans l'exe.
 Comme WebView2 est Chromium, H.264/AAC/VP9 sont lus nativement — aucun
 plugin GStreamer nécessaire.
 
+## Nouveauté 0.1.2 — loupe de recherche
+
+- Une petite **loupe** ronde apparaît en haut à droite de l'accueil, des médiathèques, des fiches et de la recherche : un clic ouvre directement la recherche.
+- La recherche propose des filtres **Tout / Films / Séries / Épisodes**, et retient le choix (localStorage, il survit au rechargement de la vue).
+- À la souris : cliquer la loupe ouvre la recherche ; le parcours aux flèches reste identique à celui de la TV.
+
 ## Raccourcis
 
 | Touche | Action |
