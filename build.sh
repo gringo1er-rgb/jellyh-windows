@@ -5,6 +5,10 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 test -d assets/www || { echo "Assets manquants : lancez d'abord python3 prepare_web.py <WGT JellyH TV>"; exit 1; }
+# Icône applicative : régénérer icon.res si icon.ico a changé (llvm-rc sur l'hôte).
+if [ icon.ico -nt icon.res ] || [ ! -f icon.res ]; then
+  llvm-rc /nologo resource.rc /fo icon.res
+fi
 docker run --rm \
   -v "$PWD":/src -v jellyh-win-xwin:/root/.cache/cargo-xwin -w /src \
   rust:1-bookworm \
