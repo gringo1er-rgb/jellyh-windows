@@ -7,11 +7,11 @@ JellyH identique aux clients TV/macOS/Ubuntu embarqué dans l'exe.
 Comme WebView2 est Chromium, H.264/AAC/VP9 sont lus nativement — aucun
 plugin GStreamer nécessaire.
 
-## Nouveauté 0.1.2 — loupe de recherche
+## Nouveauté 0.1.3 — loupe souris et sortie de recherche (bundle TV 0.4.15)
 
-- Une petite **loupe** ronde apparaît en haut à droite de l'accueil, des médiathèques, des fiches et de la recherche : un clic ouvre directement la recherche.
-- La recherche propose des filtres **Tout / Films / Séries / Épisodes**, et retient le choix (localStorage, il survit au rechargement de la vue).
-- À la souris : cliquer la loupe ouvre la recherche ; le parcours aux flèches reste identique à celui de la TV.
+- **Loupe souris débloquée** : la loupe ronde (accueil, médiathèques, fiches, recherche) réagit maintenant de façon fiable au pointeur — gestion `click` + `pointerup` + `touchend` avec anti-rebond, cible élargie et zone cliquable au-dessus des autres couches. Un clic de souris ouvre la recherche du premier coup.
+- **Sortie de la recherche fiable** : la page de recherche libère désormais le routeur (événement `viewshow`), donc Retour/Escape, la touche Retour et la flèche gauche ne gèlent plus la navigation ; la flèche gauche depuis le clavier virtuel ramène au rail.
+- Bundle web commun **JellyH TV 0.4.15** (mêmes correctifs que la TV 0.4.14/0.4.15), exe autonome et installeur NSIS reconstruits depuis le même build.
 
 ## Raccourcis
 
@@ -26,7 +26,7 @@ plugin GStreamer nécessaire.
 
 1. Embarquer le bundle commun (depuis le WGT TV publié) :
    ```bash
-   python3 prepare_web.py ../jellyh-tizen/out/JellyH-TV-0.4.12-unsigned.wgt
+   python3 prepare_web.py ../jellyh-tizen   # arbre TV reconstruit (0.4.15)
    ```
 2. Croiser l'exe MSVC dans Docker (cargo-xwin) :
    ```bash
