@@ -7,7 +7,15 @@ JellyH identique aux clients TV/macOS/Ubuntu embarqué dans l'exe.
 Comme WebView2 est Chromium, H.264/AAC/VP9 sont lus nativement — aucun
 plugin GStreamer nécessaire.
 
-## Nouveauté 0.1.3 — loupe souris et sortie de recherche (bundle TV 0.4.15)
+## Nouveauté 0.1.4 — serveur et session conservés après fermeture
+
+JellyH utilise maintenant une adresse locale interne stable pour retrouver les
+serveurs et les sessions enregistrés. Après une mise à jour depuis la 0.1.3 ou
+une version antérieure, renseignez le serveur et connectez-vous une dernière
+fois en laissant « Se souvenir de moi » activé. Si le port local 41737 est
+occupé, JellyH affiche une erreur sans changer d’adresse ni effacer la session.
+
+### 0.1.3 — loupe souris et sortie de recherche (bundle TV 0.4.15)
 
 - **Loupe souris débloquée** : la loupe ronde (accueil, médiathèques, fiches, recherche) réagit maintenant de façon fiable au pointeur — gestion `click` + `pointerup` + `touchend` avec anti-rebond, cible élargie et zone cliquable au-dessus des autres couches. Un clic de souris ouvre la recherche du premier coup.
 - **Sortie de la recherche fiable** : la page de recherche libère désormais le routeur (événement `viewshow`), donc Retour/Escape, la touche Retour et la flèche gauche ne gèlent plus la navigation ; la flèche gauche depuis le clavier virtuel ramène au rail.
@@ -44,6 +52,12 @@ peut afficher « Windows a protégé ton PC » (exe non signé) :
 Données (session, préférences) : `%LOCALAPPDATA%\JellyH`.
 
 ## Smoke test
+
+Pour vérifier la persistance du bundle dans Chromium, installez Playwright et
+son Chromium, préparez `assets/`, puis lancez `cargo build --example
+persistence_probe` et `node tests/restart-session.cjs`. Le test ferme le serveur
+interne et le navigateur entre les deux lancements, et vérifie que le second
+affiche l’accueil sans réauthentification.
 
 Le fixture Jellyfin tourne sur the-beast ; sur la machine Windows :
 ```powershell

@@ -72,7 +72,7 @@ const api = http.createServer((req, res) => {
     res.end(JSON.stringify(data));
 });
 
-const lan = Object.values(os.networkInterfaces()).flat().find(x => x && x.family === 'IPv4' && !x.internal)?.address || '127.0.0.1';
+const lan = process.env.FIXTURE_HOST || Object.values(os.networkInterfaces()).flat().find(x => x && x.family === 'IPv4' && !x.internal)?.address || '127.0.0.1';
 api.listen(Number(process.env.FIXTURE_PORT) || 0, lan, () => {
     const base = `http://${lan}:${api.address().port}`;
     if (process.argv[2]) fs.writeFileSync(process.argv[2], base);

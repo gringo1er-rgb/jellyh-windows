@@ -1,6 +1,5 @@
 //! Mini-serveur HTTP loopback : sert le bundle JellyH embarqué dans le binaire.
-//! WebKitGTK gère mal les schémas custom pour localStorage/fetch (Tauri fait
-//! pareil sur Linux : http://127.0.0.1:<port> aléatoire, bouclage uniquement).
+//! Une origine stable permet à WebView2 de retrouver le localStorage de JellyH.
 
 use jellyh::assets::{mime_for, resolve_asset};
 use std::io::{BufRead, BufReader, Write};
@@ -15,10 +14,15 @@ font-src 'self' data:; worker-src 'self' blob:; \
 frame-src https://www.youtube.com https://www.youtube-nocookie.com; \
 object-src 'none'; base-uri 'self'; frame-ancestors 'none'";
 
-/// Démarre le serveur sur 127.0.0.1:port aléatoire ; retourne le port.
-pub fn start() -> u16 {
-    let listener = TcpListener::bind("127.0.0.1:0").expect("Impossible de lier le serveur interne");
-    let port = listener.local_addr().expect("adresse de liaison").port();
+// Ne pas modifier entre les versions : le port fait partie de l'origine Web.
+pub const APP_PORT: u16 = 41737;
+
+/// En production, ne jamais retomber sur un autre port en cas d'occupation :
+/// cela ouvrirait la WebView avec un profil de stockage vide pour cette origine.
+pub fn start(smoke: bool) -> std::io::Result<u16> {
+    let bind_port = if smoke { 0 } else { APP_PORT };
+    let listener = TcpListener::bind((std::net::Ipv4Addr::LOCALHOST, bind_port))?;
+    let port = listener.local_addr()?.port();
     thread::spawn(move || {
         for stream in listener.incoming() {
             if let Ok(stream) = stream {
@@ -28,7 +32,7 @@ pub fn start() -> u16 {
             }
         }
     });
-    port
+    Ok(port)
 }
 
 fn serve(mut stream: TcpStream) -> std::io::Result<()> {

@@ -87,6 +87,13 @@ fn emit(log: &SmokeLog, line: &str) {
     }
 }
 
+fn show_startup_error(message: &str) {
+    use windows_sys::Win32::UI::WindowsAndMessaging::{MessageBoxW, MB_ICONERROR, MB_OK};
+    let message: Vec<u16> = message.encode_utf16().chain([0]).collect();
+    let title: Vec<u16> = "JellyH".encode_utf16().chain([0]).collect();
+    unsafe { MessageBoxW(std::ptr::null_mut(), message.as_ptr(), title.as_ptr(), MB_OK | MB_ICONERROR) };
+}
+
 fn main() {
     let args: Vec<String> = env::args().collect();
     if args.iter().any(|a| a == "--version" || a == "-V") {
@@ -131,7 +138,20 @@ fn main() {
         });
     }
 
-    let port = server::start();
+    let port = match server::start(smoke.is_some()) {
+        Ok(port) => port,
+        Err(error) => {
+            if smoke.is_some() {
+                emit(&log, &format!("SMOKE FAIL : serveur interne : {error}"));
+            } else {
+                show_startup_error(&format!(
+                    "Impossible d’ouvrir l’adresse locale 127.0.0.1:{}. Fermez l’application qui utilise ce port, puis relancez JellyH.\n\n{error}",
+                    server::APP_PORT
+                ));
+            }
+            exit(1);
+        }
+    };
     let base = format!("http://127.0.0.1:{port}");
     let base_url = Url::parse(&base).expect("URL loopback invalide");
     let entry = format!("{base}/www/index.html");
