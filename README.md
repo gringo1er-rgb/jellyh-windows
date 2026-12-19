@@ -7,6 +7,14 @@ JellyH identique aux clients TV/macOS/Ubuntu embarqué dans l'exe.
 Comme WebView2 est Chromium, H.264/AAC/VP9 sont lus nativement — aucun
 plugin GStreamer nécessaire.
 
+## Nouveauté 0.1.5 — médiathèques paginées et lecture des séries corrigée
+
+- **Les médiathèques chargent les titres par pages de 48** au lieu de tout charger d'un coup : ouverture plus rapide, mémoire maîtrisée, et accès à l'intégralité du catalogue via les boutons « Page précédente / suivante » (plus de plafond à 1 000 titres).
+- **Une erreur réseau** affiche un message et un bouton **Réessayer** au lieu d'une médiathèque vide ; un catalogue qui rétrécit se recale sur la dernière page valide.
+- **Bouton « Lecture » d'une fiche série** : la recherche du prochain épisode non vu utilisait un paramètre que le serveur ignore silencieusement — un contenu d'une autre médiathèque pouvait démarrer. Utilise désormais l'endpoint officiel `/Shows/NextUp`, avec repli sur le premier épisode.
+- **Retour de fiche** : l'affiche ouverte retrouve exactement le focus, même si une page arrivait en retard.
+- Bundle JellyH TV **0.4.17**.
+
 ## Nouveauté 0.1.4 — serveur et session conservés après fermeture
 
 JellyH utilise maintenant une adresse locale interne stable pour retrouver les
