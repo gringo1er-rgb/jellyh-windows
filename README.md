@@ -7,6 +7,11 @@ JellyH identique aux clients TV/macOS/Ubuntu embarqué dans l'exe.
 Comme WebView2 est Chromium, H.264/AAC/VP9 sont lus nativement — aucun
 plugin GStreamer nécessaire.
 
+## Nouveauté 0.1.7 — recherche au clavier physique
+
+- La page **Rechercher** accepte le **clavier réel** : frappe directe (lettres, chiffres, ponctuation, espace, retour arrière), résultats lancés après une courte pause. Le clavier virtuel reste utilisable à la souris.
+- Bundle JellyH TV **0.4.19**.
+
 ## Nouveauté 0.1.6 — titres supprimés : plus d'écran vide
 
 - **Clic sur un titre disparu** (effacé du serveur mais encore proposé par l'accueil) : au lieu d'une page blanche en apparence figée, la fiche affiche « **Titre indisponible** » avec un bouton Retour actif.
