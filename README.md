@@ -7,6 +7,10 @@ JellyH identique aux clients TV/macOS/Ubuntu embarqué dans l'exe.
 Comme WebView2 est Chromium, H.264/AAC/VP9 sont lus nativement — aucun
 plugin GStreamer nécessaire.
 
+## Nouveauté 0.1.8 — un clic ouvre la fiche, jamais la lecture
+
+- Cliquer une affiche sur l'accueil (y compris « Reprendre la lecture ») ouvre **la fiche** du film ou de l'épisode au lieu de lancer la vidéo ; lecture via les boutons « Lire » / « Reprendre ». Bundle JellyH TV **0.4.21**.
+
 ## Nouveauté 0.1.7 — recherche au clavier physique
 
 - La page **Rechercher** accepte le **clavier réel** : frappe directe (lettres, chiffres, ponctuation, espace, retour arrière), résultats lancés après une courte pause. Le clavier virtuel reste utilisable à la souris.
