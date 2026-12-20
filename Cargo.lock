@@ -1071,7 +1071,7 @@ dependencies = [
 
 [[package]]
 name = "jellyh"
-version = "0.1.8"
+version = "0.1.9"
 dependencies = [
  "include_dir",
  "percent-encoding",
