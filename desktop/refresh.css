@@ -1,6 +1,277 @@
 .jhtv-desktop-refresh {
-    position:fixed; z-index:999; top:16px; left:50%; transform:translateX(-50%);
-    padding:8px 18px; border:1px solid #567281; border-radius:1.2em;
-    max-width:calc(100vw - 32px); background:#12232e; color:#e4edf0;
-    font:500 14px/1.35 system-ui,sans-serif; text-align:center; pointer-events:none;
+    position:fixed; z-index:999; top:18px; left:50%; transform:translateX(-50%);
+    padding:8px 20px; border:1px solid rgba(168,244,255,.38); border-radius:999px;
+    max-width:calc(100vw - 32px); background:rgba(14,27,38,.94); color:#eaf6f8;
+    backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+    box-shadow:0 12px 32px rgba(0,0,0,.55), 0 0 18px rgba(168,244,255,.16);
+    font:600 13.5px/1.35 system-ui,-apple-system,sans-serif; text-align:center; pointer-events:none;
+    animation:jhtv-refresh-in 180ms cubic-bezier(.22,1,.36,1);
+}
+@keyframes jhtv-refresh-in {
+    from { opacity:0; transform:translate(-50%,-8px); }
+    to { opacity:1; transform:translate(-50%,0); }
+}
+
+/* Finitions bureau macOS : sélection propre, barre de titre intégrée et zone de déplacement fenêtre. */
+.jhtv { -webkit-user-select:none; user-select:none; }
+.jhtv-info-v { -webkit-user-select:text; user-select:text; cursor:text; }
+.jhtv-track, .jhtv-cast { overscroll-behavior-x:contain; }
+.jhtv-shelf, .jhtv-gridwrap, .jhtv-results { overscroll-behavior-y:contain; }
+
+html.jellyh-macos .jhtv-menu {
+    padding-top:3.25em;
+}
+html.jellyh-macos .jhtv-menu::before {
+    content:'';
+    position:fixed;
+    top:0;
+    left:0;
+    right:0;
+    height:34px;
+    z-index:15;
+    -webkit-app-region:drag;
+}
+html.jellyh-macos .jhtv-loupe {
+    -webkit-app-region:no-drag;
+}
+
+/* --- Connexion rapide (Quick Connect) bureau --- */
+.jhtv-qc-trigger {
+    margin-top:auto;
+    flex:0 0 auto;
+    display:flex;
+    align-items:center;
+    gap:.55em;
+    width:100%;
+    padding:.6em .78em;
+    border-radius:.62em;
+    border:1.5px solid rgba(168,244,255,.32);
+    background:rgba(18,35,46,.82);
+    color:#bbf6fc;
+    font:600 .86em/1.15 system-ui,-apple-system,sans-serif;
+    text-align:left;
+    cursor:pointer;
+    transition:background-color 180ms ease-out, border-color 180ms ease-out, color 180ms ease-out, transform 180ms cubic-bezier(.22,1,.36,1), box-shadow 180ms ease-out;
+}
+.jhtv-qc-trigger svg {
+    width:1.1em;
+    height:1.1em;
+    fill:none;
+    stroke:currentColor;
+    stroke-width:2;
+    stroke-linecap:round;
+    stroke-linejoin:round;
+    flex:none;
+}
+.jhtv-qc-trigger span {
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+}
+.jhtv-qc-trigger:hover {
+    background:rgba(35,70,85,.92);
+    border-color:rgba(168,244,255,.72);
+    color:#fff;
+}
+.jhtv-qc-trigger:focus {
+    outline:2.5px solid #a8f4ff;
+    outline-offset:1px;
+    background:linear-gradient(90deg,rgba(35,70,85,.96),rgba(28,58,72,.82));
+    border-color:#a8f4ff;
+    color:#fff;
+    transform:translateX(2px) translateZ(0);
+    box-shadow:0 6px 20px rgba(0,0,0,.42), 0 0 16px rgba(168,244,255,.22);
+}
+
+.jhtv-qc-overlay,
+.jhtv-qc-overlay * {
+    box-sizing:border-box;
+}
+.jhtv-qc-overlay {
+    position:fixed;
+    inset:0;
+    z-index:1000;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:24px;
+    background:rgba(5,9,14,.78);
+    backdrop-filter:blur(10px);
+    -webkit-backdrop-filter:blur(10px);
+    animation:jhtv-qc-fade 160ms ease-out;
+}
+.jhtv-qc {
+    width:min(440px,100%);
+    max-height:90vh;
+    overflow:auto;
+    background:rgba(14,27,38,.97);
+    border:1.5px solid rgba(168,244,255,.48);
+    border-radius:18px;
+    padding:22px 24px;
+    color:#f2f8fb;
+    font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+    box-shadow:0 24px 64px rgba(0,0,0,.74), 0 0 32px rgba(168,244,255,.12);
+    animation:jhtv-qc-pop 190ms cubic-bezier(.22,1,.36,1);
+}
+.jhtv-qc-head {
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:12px;
+    margin:0 0 10px;
+}
+.jhtv-qc-kicker {
+    color:#a8f4ff;
+    font-size:11px;
+    font-weight:700;
+    letter-spacing:.18em;
+    text-transform:uppercase;
+    margin:0 0 4px;
+}
+.jhtv-qc-head h2 {
+    margin:0;
+    font-size:22px;
+    font-weight:800;
+    letter-spacing:-.02em;
+    color:#fff;
+}
+.jhtv-qc-close {
+    flex:none;
+    width:36px;
+    height:36px;
+    border-radius:50%;
+    border:1.5px solid rgba(187,246,252,.26);
+    background:rgba(255,255,255,.08);
+    color:#e6f2f6;
+    font:600 15px/1 system-ui,sans-serif;
+    cursor:pointer;
+    transition:background-color 160ms ease-out, border-color 160ms ease-out, transform 160ms ease-out;
+}
+.jhtv-qc-close:hover,
+.jhtv-qc-close:focus {
+    background:#234655;
+    border-color:#a8f4ff;
+    color:#fff;
+    outline:none;
+    transform:scale(1.06);
+}
+.jhtv-qc-desc {
+    margin:0 0 16px;
+    font-size:14px;
+    line-height:1.45;
+    color:#c8dae2;
+}
+.jhtv-qc-form {
+    display:flex;
+    flex-direction:column;
+    gap:14px;
+}
+.jhtv-qc-field {
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+}
+.jhtv-qc-field label {
+    font-size:12.5px;
+    font-weight:600;
+    color:#9fc3d2;
+    letter-spacing:.02em;
+}
+.jhtv-qc-select,
+.jhtv-qc-input {
+    width:100%;
+    border-radius:12px;
+    border:1.5px solid rgba(168,244,255,.32);
+    background:#09121a;
+    color:#fff;
+    font-family:inherit;
+    transition:border-color 160ms ease-out, box-shadow 160ms ease-out;
+}
+.jhtv-qc-select {
+    min-height:42px;
+    padding:8px 12px;
+    font-size:14.5px;
+}
+.jhtv-qc-input {
+    padding:12px 14px;
+    font-size:26px;
+    font-weight:800;
+    letter-spacing:.24em;
+    text-align:center;
+    font-variant-numeric:tabular-nums;
+}
+.jhtv-qc-input:focus,
+.jhtv-qc-select:focus {
+    outline:none;
+    border-color:#a8f4ff;
+    box-shadow:0 0 0 3px rgba(168,244,255,.22);
+}
+.jhtv-qc-status {
+    border-radius:10px;
+    padding:10px 12px;
+    font-size:13.5px;
+    line-height:1.4;
+}
+.jhtv-qc-status.is-ok {
+    background:rgba(46,125,50,.28);
+    border:1px solid rgba(165,214,167,.48);
+    color:#d8f8dc;
+}
+.jhtv-qc-status.is-err {
+    background:rgba(192,86,79,.24);
+    border:1px solid rgba(255,158,150,.45);
+    color:#ffd9d4;
+}
+.jhtv-qc-status.is-warn {
+    margin-bottom:14px;
+    background:rgba(245,158,11,.18);
+    border:1px solid rgba(251,191,36,.42);
+    color:#fde68a;
+}
+.jhtv-qc-actions {
+    display:flex;
+    justify-content:flex-end;
+    gap:10px;
+    margin-top:4px;
+}
+.jhtv-qc-btn {
+    min-height:40px;
+    padding:8px 20px;
+    border-radius:999px;
+    border:1.5px solid rgba(187,246,252,.28);
+    background:rgba(255,255,255,.10);
+    color:#f2f9fc;
+    font:600 14px/1 system-ui,-apple-system,sans-serif;
+    cursor:pointer;
+    transition:background-color 160ms ease-out, border-color 160ms ease-out, transform 160ms ease-out, box-shadow 160ms ease-out;
+}
+.jhtv-qc-btn:hover,
+.jhtv-qc-btn:focus {
+    background:rgba(255,255,255,.18);
+    border-color:#a8f4ff;
+    outline:none;
+    transform:scale(1.03);
+}
+.jhtv-qc-submit {
+    background:linear-gradient(135deg,#2e7d32,#236527);
+    border-color:#a5d6a7;
+    color:#fff;
+    font-weight:700;
+    box-shadow:0 6px 18px rgba(46,125,50,.35);
+}
+.jhtv-qc-submit:hover,
+.jhtv-qc-submit:focus {
+    background:linear-gradient(135deg,#388e3c,#2b7630);
+    box-shadow:0 8px 22px rgba(46,125,50,.45), 0 0 14px rgba(168,244,255,.24);
+}
+.jhtv-qc-submit:disabled {
+    opacity:.6;
+    transform:none;
+}
+@keyframes jhtv-qc-fade { from { opacity:0; } to { opacity:1; } }
+@keyframes jhtv-qc-pop { from { opacity:0; transform:scale(.96) translateY(6px); } to { opacity:1; transform:scale(1) translateY(0); } }
+
+@media (prefers-reduced-motion: reduce) {
+    .jhtv-desktop-refresh, .jhtv-qc-overlay, .jhtv-qc { animation:none; }
+    .jhtv-qc-trigger, .jhtv-qc-close, .jhtv-qc-btn { transition:none; }
 }

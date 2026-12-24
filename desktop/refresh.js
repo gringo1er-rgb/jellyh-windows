@@ -160,4 +160,230 @@
             event.stopImmediatePropagation();
         }
     },true);
+
+    // Connexion rapide (Quick Connect) : autoriser un autre client (TV, mobile…) depuis le bureau.
+    (() => {
+        let overlay = null;
+        let opener = null;
+        const closeQc = () => {
+            if (!overlay) return false;
+            overlay.remove();
+            overlay = null;
+            if (opener && opener.isConnected) opener.focus();
+            opener = null;
+            return true;
+        };
+        window.jellyhQcClose = closeQc;
+
+        const openQc = trigger => {
+            if (overlay) return;
+            const api = window.ApiClient;
+            if (!api || !api.accessToken?.()) return;
+            opener = trigger || document.activeElement;
+
+            overlay = document.createElement('div');
+            overlay.className = 'jhtv-qc-overlay';
+            overlay.addEventListener('click', event => { if (event.target === overlay) closeQc(); });
+
+            const dialog = document.createElement('section');
+            dialog.className = 'jhtv-qc';
+            dialog.setAttribute('role', 'dialog');
+            dialog.setAttribute('aria-modal', 'true');
+            dialog.setAttribute('aria-label', 'Connexion rapide');
+
+            const head = document.createElement('div');
+            head.className = 'jhtv-qc-head';
+            const titleWrap = document.createElement('div');
+            const kicker = document.createElement('div');
+            kicker.className = 'jhtv-qc-kicker';
+            kicker.textContent = 'APPAREIL DISTANT';
+            const title = document.createElement('h2');
+            title.textContent = 'Connexion rapide';
+            titleWrap.append(kicker, title);
+            const closeBtn = document.createElement('button');
+            closeBtn.type = 'button';
+            closeBtn.className = 'jhtv-qc-close';
+            closeBtn.setAttribute('aria-label', 'Fermer');
+            closeBtn.textContent = '✕';
+            closeBtn.onclick = closeQc;
+            head.append(titleWrap, closeBtn);
+
+            const desc = document.createElement('p');
+            desc.className = 'jhtv-qc-desc';
+            desc.textContent = 'Saisis le code à 6 chiffres affiché sur l’autre appareil (TV, téléphone, navigateur…) pour l’autoriser sur ce compte.';
+
+            const warn = document.createElement('div');
+            warn.className = 'jhtv-qc-status is-warn';
+            warn.hidden = true;
+
+            const form = document.createElement('form');
+            form.className = 'jhtv-qc-form';
+            form.noValidate = true;
+
+            const userWrap = document.createElement('div');
+            userWrap.className = 'jhtv-qc-field';
+            userWrap.hidden = true;
+            const userLabel = document.createElement('label');
+            userLabel.textContent = 'Compte à autoriser';
+            userLabel.htmlFor = 'jellyh-qc-user';
+            const userSelect = document.createElement('select');
+            userSelect.id = 'jellyh-qc-user';
+            userSelect.className = 'jhtv-qc-select';
+            userWrap.append(userLabel, userSelect);
+
+            const codeWrap = document.createElement('div');
+            codeWrap.className = 'jhtv-qc-field';
+            const codeLabel = document.createElement('label');
+            codeLabel.textContent = 'Code à 6 chiffres';
+            codeLabel.htmlFor = 'jellyh-qc-code';
+            const input = document.createElement('input');
+            input.id = 'jellyh-qc-code';
+            input.type = 'text';
+            input.className = 'jhtv-qc-input';
+            input.setAttribute('inputmode', 'numeric');
+            input.setAttribute('autocomplete', 'one-time-code');
+            input.placeholder = '123 456';
+            input.maxLength = 12;
+            input.required = true;
+            codeWrap.append(codeLabel, input);
+
+            const status = document.createElement('div');
+            status.className = 'jhtv-qc-status';
+            status.setAttribute('role', 'status');
+            status.setAttribute('aria-live', 'polite');
+            status.hidden = true;
+
+            const setStatus = (kind, text) => {
+                status.className = 'jhtv-qc-status' + (kind ? ' is-' + kind : '');
+                status.textContent = text;
+                status.hidden = !text;
+            };
+            input.addEventListener('input', () => {
+                if (status.classList.contains('is-err')) setStatus('', '');
+            });
+
+            const actions = document.createElement('div');
+            actions.className = 'jhtv-qc-actions';
+            const cancelBtn = document.createElement('button');
+            cancelBtn.type = 'button';
+            cancelBtn.className = 'jhtv-qc-btn';
+            cancelBtn.textContent = 'Fermer';
+            cancelBtn.onclick = closeQc;
+            const submitBtn = document.createElement('button');
+            submitBtn.type = 'submit';
+            submitBtn.className = 'jhtv-qc-btn jhtv-qc-submit';
+            submitBtn.textContent = 'Autoriser';
+            actions.append(cancelBtn, submitBtn);
+
+            form.append(userWrap, codeWrap, status, actions);
+            dialog.append(head, desc, warn, form);
+            overlay.append(dialog);
+            document.body.append(overlay);
+
+            overlay.addEventListener('keydown', event => {
+                if (event.key === 'Escape') {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    closeQc();
+                }
+            }, true);
+
+            // Vérification non bloquante de l'activation côté serveur.
+            Promise.resolve(api.ajax({
+                type: 'GET',
+                url: api.getUrl('QuickConnect/Enabled'),
+                dataType: 'json'
+            })).then(enabled => {
+                if (!overlay) return;
+                if (enabled === false) {
+                    warn.textContent = 'La connexion rapide est désactivée sur ce serveur Jellyfin (Tableau de bord → Général → Connexion rapide).';
+                    warn.hidden = false;
+                }
+            }).catch(() => {});
+
+            // Si le compte est administrateur, proposer le choix du compte à autoriser.
+            const uid = api.getCurrentUserId?.();
+            const userProbe = api.getCurrentUser ? api.getCurrentUser() : (uid && api.getUser ? api.getUser(uid) : null);
+            Promise.resolve(userProbe).then(u => {
+                if (!overlay || !u?.Policy?.IsAdministrator || !api.getUsers) return;
+                return Promise.resolve(api.getUsers()).then(users => {
+                    if (!overlay || !Array.isArray(users)) return;
+                    const active = users.filter(x => x && !x.Policy?.IsDisabled);
+                    if (active.length <= 1) return;
+                    userSelect.replaceChildren();
+                    for (const account of active) {
+                        const opt = document.createElement('option');
+                        opt.value = account.Id;
+                        opt.textContent = account.Name;
+                        if (account.Id === uid) opt.selected = true;
+                        userSelect.append(opt);
+                    }
+                    userWrap.hidden = false;
+                });
+            }).catch(() => {});
+
+            let busyQc = false;
+            form.addEventListener('submit', async event => {
+                event.preventDefault();
+                if (busyQc) return;
+                const code = input.value.replace(/[\s-]+/g, '').trim();
+                if (!/^\d{6,}$/.test(code)) {
+                    setStatus('err', 'Saisis le code à 6 chiffres affiché sur l’autre appareil.');
+                    input.focus();
+                    return;
+                }
+                busyQc = true;
+                submitBtn.disabled = true;
+                submitBtn.textContent = 'Autorisation…';
+                setStatus('', '');
+                try {
+                    const params = { code };
+                    if (!userWrap.hidden && userSelect.value) params.userId = userSelect.value;
+                    await api.ajax({
+                        type: 'POST',
+                        url: api.getUrl('QuickConnect/Authorize', params)
+                    });
+                    if (!overlay) return;
+                    setStatus('ok', 'Appareil autorisé ! La connexion va se terminer automatiquement sur l’autre écran.');
+                    input.value = '';
+                } catch (err) {
+                    if (!overlay) return;
+                    const httpCode = err?.status || err?.response?.status || 0;
+                    if (httpCode === 404 || httpCode === 400) {
+                        setStatus('err', 'Code invalide ou expiré. Vérifie le code affiché sur l’appareil et réessaie.');
+                    } else if (httpCode === 401 || httpCode === 403) {
+                        setStatus('err', 'Autorisation refusée par le serveur pour ce compte.');
+                    } else {
+                        setStatus('err', 'Impossible d’autoriser ce code. Vérifie le serveur et que la connexion rapide est activée.');
+                    }
+                } finally {
+                    busyQc = false;
+                    if (overlay) {
+                        submitBtn.disabled = false;
+                        submitBtn.textContent = 'Autoriser';
+                    }
+                }
+            });
+
+            setTimeout(() => { if (overlay) input.focus(); }, 40);
+        };
+        window.jellyhOpenQuickConnect = openQc;
+
+        const mountMenus = () => {
+            if (!window.ApiClient?.accessToken?.()) return;
+            document.querySelectorAll('.jhtv-menu').forEach(menu => {
+                if (menu.querySelector('.jhtv-qc-trigger')) return;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'jhtv-qc-trigger';
+                btn.setAttribute('aria-label', 'Connexion rapide');
+                btn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></svg><span>Connexion rapide</span>';
+                btn.onclick = () => openQc(btn);
+                menu.append(btn);
+            });
+        };
+        new MutationObserver(mountMenus).observe(document.documentElement, { childList: true, subtree: true });
+        window.addEventListener('hashchange', () => setTimeout(mountMenus, 0));
+        mountMenus();
+    })();
 })();

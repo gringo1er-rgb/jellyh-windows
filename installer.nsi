@@ -2,7 +2,7 @@
 !include "MUI2.nsh"
 
 !define APPNAME "JellyH"
-!define VERSION "0.1.9"
+!define VERSION "0.2.0"
 
 !define REGKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\JellyH"
 

@@ -7,6 +7,14 @@ JellyH identique aux clients TV/macOS/Ubuntu embarqué dans l'exe.
 Comme WebView2 est Chromium, H.264/AAC/VP9 sont lus nativement — aucun
 plugin GStreamer nécessaire.
 
+## Nouveauté 0.2.0 — interface modernisée, navigation fluide et Connexion rapide
+
+- **Navigation fluide 60 fps (*smooth*)** : défilement animé `cubic ease-out` interruptible sur l’accueil (rangées horizontales et étagère verticale), les médiathèques, les fiches (épisodes et distribution), la recherche et le rail latéral.
+- **Interface modernisée (identité JellyH préservée)** : zoom subtil et halo cyan doux au survol/focus, surbrillance de la rangée active, crossfade cinématique des décors avec pré-décodage asynchrone (`img.decode()`), dégradés Hero adoucis, note (`★`) et durée ajoutées au bandeau Hero, barres de progression et badges « Vu » affinés, badge de version **`v0.2.0`** pilule sous le logo.
+- **Autorisation Connexion rapide (Quick Connect)** : bouton « **Connexion rapide** » en bas du rail latéral pour saisir le code à 6 chiffres affiché sur un autre appareil (TV Samsung, téléphone, navigateur…) et l’autoriser en un clic (`POST /QuickConnect/Authorize`), avec sélecteur de compte pour les administrateurs et avertissement si désactivé côté serveur.
+- **Intégration Windows soignée** : barre de titre sombre native Windows 10/11 (`Theme::Dark`), fond WebView2 `#0b1118` sans flash blanc au démarrage, pilule « Tirer pour actualiser » en verre dépoli.
+- **Bundle JellyH TV 0.5.0** (restauration du focus renforcée au retour de fiche, respect intégral de `prefers-reduced-motion`).
+
 ## Nouveauté 0.1.9 — infos média et suppression selon les droits
 
 - **Bouton « Infos média »** sur les fiches film/épisode : conteneur, taille, débit, pistes vidéo/audio/sous-titres, chemin du fichier (si le serveur l'expose).

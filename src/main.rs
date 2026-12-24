@@ -22,7 +22,7 @@ use tao::{
     event::{ElementState, Event, KeyEvent, WindowEvent},
     event_loop::{ControlFlow, EventLoop},
     keyboard::{KeyCode, ModifiersState},
-    window::{Fullscreen, Icon, WindowBuilder},
+    window::{Fullscreen, Icon, Theme, WindowBuilder},
 };
 use url::Url;
 use wry::{WebViewBuilder, WebViewBuilderExtWindows};
@@ -162,6 +162,7 @@ fn main() {
     let event_loop = EventLoop::new();
     let mut window_builder = WindowBuilder::new()
         .with_title("JellyH")
+        .with_theme(Some(Theme::Dark))
         .with_inner_size(tao::dpi::LogicalSize::new(1280.0, 800.0))
         .with_min_inner_size(tao::dpi::LogicalSize::new(860.0, 540.0));
     if let Some(icon) = window_icon() {
@@ -175,6 +176,7 @@ fn main() {
     let log_ipc = log.clone();
     let mut builder = WebViewBuilder::new()
         .with_url(&entry)
+        .with_background_color((11, 17, 24, 255))
         .with_clipboard(true)
         .with_navigation_handler({
             let base_url = base_url.clone();
