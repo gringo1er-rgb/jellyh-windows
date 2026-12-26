@@ -1,2 +1,2 @@
-9f2b3ff8f80b762b753ee67c61921d26d2a2f9e350727a521f37c4dfaa2744c3  JellyH-Windows-0.2.2-setup.exe
-22c263dbaf9d67845ad02bc2475655a59415a371dfff3492e2051b1e1665d04f  JellyH-Windows-0.2.2-x64.zip
+89b135d0baa1767ce9f916accd2e57c4c01f0b7e68cc77acfa21dcc6bbd6751c  JellyH-Windows-0.2.3-setup.exe
+8890ce5a68b8390a96f93619f0d997154c35c2eb7fd5c5a3a3ef433f5982fd7d  JellyH-Windows-0.2.3-x64.zip
