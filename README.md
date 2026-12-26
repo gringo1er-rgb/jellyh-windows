@@ -7,6 +7,10 @@ JellyH identique aux clients TV/macOS/Ubuntu embarqué dans l'exe.
 Comme WebView2 est Chromium, H.264/AAC/VP9 sont lus nativement — aucun
 plugin GStreamer nécessaire.
 
+## Nouveauté 0.2.2 — correction des tuiles séries en doublon
+
+- **Plus de tuiles série en double ni de blocage de navigation** dans « Ajouts récents » et les médiathèques (bundle TV **0.5.2**).
+
 ## Nouveauté 0.2.1 — résumé complet sur les fiches film et épisode
 
 - **Résumé complet sur les fiches Film et Épisode** : aperçu élargi jusqu’à 5 lignes et, dès qu’un résumé est tronqué, bouton **« Résumé complet »** (ou clic direct sur le texte) ouvrant une fenêtre de lecture défilable (molette ou flèches Haut/Bas, fermeture via `Échap`).
