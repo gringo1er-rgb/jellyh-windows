@@ -7,6 +7,10 @@ JellyH identique aux clients TV/macOS/Ubuntu embarqué dans l'exe.
 Comme WebView2 est Chromium, H.264/AAC/VP9 sont lus nativement — aucun
 plugin GStreamer nécessaire.
 
+## Nouveauté 0.2.5 — fiches acteurs cliquables avec filmographie
+
+- Cliquer ou valider une vignette d’acteur dans la « Distribution » d’un film ou d’un épisode ouvre sa fiche complète : portrait, dates et lieu de naissance, biographie extensible, et grilles **Films** et **Séries** (y compris apparitions en invité) (bundle TV **0.5.6**).
+
 ## Nouveauté 0.2.4 — correction des épisodes orphelins (ex. dossier Temp)
 
 - Plus d’épisodes de séries aléatoires ni de file de lecture polluée pour les fichiers vidéo isolés dans un dossier temporaire (bundle TV **0.5.4**).
