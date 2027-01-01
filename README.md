@@ -7,6 +7,18 @@ JellyH identique aux clients TV/macOS/Ubuntu embarqué dans l'exe.
 Comme WebView2 est Chromium, H.264/AAC/VP9 sont lus nativement — aucun
 plugin GStreamer nécessaire.
 
+## Aperçu de l’interface
+
+![Accueil JellyH Windows](docs/screenshots/accueil.jpg)
+
+| Fiche film & distribution cliquable | Fiche acteur & filmographie |
+| :---: | :---: |
+| ![Fiche film JellyH Windows](docs/screenshots/fiche-film.jpg) | ![Fiche acteur JellyH Windows](docs/screenshots/fiche-acteur.jpg) |
+
+| Médiathèque paginée & filtres de tri | Autorisation Connexion rapide (Quick Connect) |
+| :---: | :---: |
+| ![Médiathèque JellyH Windows](docs/screenshots/mediatheque.jpg) | ![Connexion rapide JellyH Windows](docs/screenshots/connexion-rapide.jpg) |
+
 ## Nouveauté 0.2.5 — fiches acteurs cliquables avec filmographie
 
 - Cliquer ou valider une vignette d’acteur dans la « Distribution » d’un film ou d’un épisode ouvre sa fiche complète : portrait, dates et lieu de naissance, biographie extensible, et grilles **Films** et **Séries** (y compris apparitions en invité) (bundle TV **0.5.6**).
